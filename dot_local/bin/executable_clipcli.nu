@@ -2,16 +2,12 @@
 
 def "main get" [--server (-s): string] {
   let env_server = $env.CLIPBOARD_SYNC_CLI_SERVER?
-  let server = if $server != null {
-    $server
-  } else {
-    $env_server
-  }
+  let server = $server | default $env_server
   if $server == null {
     return (nativepaste)
   }
   let ip_port = $server | split row ":"
-  let ip = $ip_port| get -o 0
+  let ip = $ip_port | get -o 0
   let port = $ip_port | get -o 1
   if (which nc | length) > 0 {
     if (nc -z $ip $port | complete | get exit_code) == 0 {
@@ -26,11 +22,7 @@ def "main get" [--server (-s): string] {
 def "main set" [--server (-s): string] {
   let text = ($in | ccat)
   let env_server = $env.CLIPBOARD_SYNC_CLI_SERVER?
-  let server = if $server != null {
-    $server
-  } else {
-    $env_server
-  }
+  let server = $server | default $env_server
   if $server == null {
     $text | osc52copy
     return $text
@@ -52,14 +44,18 @@ def "main set" [--server (-s): string] {
 }
 def ccat [] {
   match ($in | describe) {
-    "binary" => ($in | decode gbk)
+    "binary" => ($in | decode)
     _ => $in
   }
 }
 def osc52copy [] {
   use std/clip *
   let text = $in
-  if $nu.os-info.name == "linux" {
+  if $env.ZELLIJ? != null {
+    let helix_copy = $nu.temp-dir | path join helix_copy
+    $text | save -f $helix_copy
+    let _ = zellij run -f -c --no-focus -- nu -c $"use std/clip; open `($helix_copy)` | clip copy52"
+  } else if $nu.os-info.name == "linux" {
     let seq = $'(ansi osc)52;c;($text | encode base64)(ansi st)'
     let tty = if (tty -s | complete | get exit_code) == 0 {
       /dev/tty
@@ -73,11 +69,15 @@ def osc52copy [] {
   }
 }
 def nativepaste [] {
-  if $nu.os-info.name == "windows" {
+  if $env.ZELLIJ? != null {
+    let helix_paste = $nu.temp-dir | path join helix_paste
+    zellij run -f -c --blocking --no-focus -- nu -c $"use std/clip; clip paste52 | save -f `($helix_paste)`"
+    open $helix_paste
+  } else if $nu.os-info.name == "windows" {
     powershell.exe -NoLogo -NoProfile -c '[Console]::Out.Write($(Get-Clipboard -Raw).tostring().replace("`r", ""))' | ccat
-  } else if $env.WAYLAND_DISPLAY != null {
+  } else if $env.WAYLAND_DISPLAY? != null {
     wl-paste
-  } else if $env.DISPLAY != null {
+  } else if $env.DISPLAY? != null {
     xclip -o
   } else {
     ""

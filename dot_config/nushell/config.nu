@@ -148,7 +148,7 @@ def clip-set [--server (-s): string] {
 
 def ccat [] {
   match ($in | describe) {
-    "binary" => ($in | decode gbk)
+    "binary" => ($in | decode)
     _ => $in
   }
 }
