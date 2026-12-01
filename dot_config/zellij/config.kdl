@@ -161,12 +161,17 @@ keybinds clear-defaults=true {
     }
     shared_among "normal" "locked" "scroll" "search" {
         bind "Alt Shift +" { Resize "Increase"; }
+        bind "Alt +" { Resize "Increase"; }
         bind "Alt Shift -" { Resize "Decrease"; }
+        bind "Alt _" { Resize "Decrease"; }
         bind "Alt Shift =" { Resize "Increase"; }
         bind "Alt Shift [" { PreviousSwapLayout; }
+        bind "Alt {" { PreviousSwapLayout; }
         bind "Alt Shift ]" { NextSwapLayout; }
+        bind "Alt }" { NextSwapLayout; }
         bind "Alt Shift f" { ToggleFloatingPanes; }
         bind "Alt Shift \\" { ToggleFloatingPanes; }
+        bind "Alt |" { ToggleFloatingPanes; }
         bind "Alt Shift h" { MoveFocusOrTab "left"; }
         bind "Alt Shift j" { MoveFocus "down"; }
         bind "Alt Shift k" { MoveFocus "up"; }
@@ -174,13 +179,13 @@ keybinds clear-defaults=true {
         bind "Alt Shift n" { NewPane; }
         bind "Alt Shift p" { TogglePaneInGroup; }
         bind "Alt Shift p" { ToggleGroupMarking; }
-        bind "Alt Shift q" {
+        bind "Ctrl Alt Shift q" {
             Run "clipboard_sync_cli" "qr-show" "-e" "gz" {
                 in_place true
                 close_on_exit true
             }
         }
-        bind "Alt Shift c" {
+        bind "Ctrl Alt Shift c" {
             Run "ufx" "commit" {
                 in_place true
                 close_on_exit true
@@ -484,3 +489,11 @@ show_startup_tips false
 // 
 // show_release_notes false
 dangerously_enable_paste_buffer_read true
+
+terminal {
+    font "Maple Mono NF CN"
+    opacity 0.5
+    blur true
+    titlebar_theme "dark"
+}
+nested_session_handling "fullscreen"
